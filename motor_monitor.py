@@ -1,7 +1,11 @@
 import random
 import time
 import csv
+import os
 from datetime import datetime
+
+
+CSV_FILE = "motor_data.csv"
 
 
 def check_motor_temperature(temperature):
@@ -43,19 +47,26 @@ def simulate_motor():
 
 print("Smart Motor Monitoring System Started")
 
-with open("motor_data.csv", "w", newline="") as file:
+# Check whether the CSV already contains data
+file_exists = os.path.exists(CSV_FILE)
+file_has_data = file_exists and os.path.getsize(CSV_FILE) > 0
+
+# Append mode preserves previous readings
+with open(CSV_FILE, "a", newline="", encoding="utf-8") as file:
 
     writer = csv.writer(file)
 
-    writer.writerow([
-        "Timestamp",
-        "Scenario",
-        "Temperature_C",
-        "Vibration_mm_s",
-        "Temperature_Status",
-        "Vibration_Status",
-        "Overall_Status"
-    ])
+    # Write header only when the CSV is empty or new
+    if not file_has_data:
+        writer.writerow([
+            "Timestamp",
+            "Scenario",
+            "Temperature_C",
+            "Vibration_mm_s",
+            "Temperature_Status",
+            "Vibration_Status",
+            "Overall_Status"
+        ])
 
     for reading in range(10):
 
@@ -92,4 +103,5 @@ with open("motor_data.csv", "w", newline="") as file:
         time.sleep(2)
 
 print("Monitoring Completed")
-print("Sensor data saved to motor_data.csv")
+print("10 new readings appended to motor_data.csv")
+print("Previous sensor data preserved")
